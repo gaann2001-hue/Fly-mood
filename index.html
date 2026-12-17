@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>فلاي مود | Fly Mood Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-ivory: #FAF8F5;
+      --card-white: #FFFFFF;
+      --espresso: #231712;
+      --roast: #4A3226;
+      --gold: #B08D57;
+      --gold-light: #F5EFE6;
+      --border-subtle: #E8E0D5;
+    }
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: var(--bg-ivory);
+      color: var(--espresso);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-poetry {
+      font-family: 'Amiri', serif;
+    }
+    .en-num {
+      font-variant-numeric: lining-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+    .tab-active {
+      background-color: var(--espresso);
+      color: #FFFFFF;
+      border-color: var(--espresso);
+    }
+    .tab-inactive {
+      background-color: var(--card-white);
+      color: var(--roast);
+      border-color: var(--border-subtle);
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#B08D57]/20">
+
+  <!-- الشريط العلوي الرسمي -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E8E0D5]">
+    <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#231712] text-[#B08D57] flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zm4-7v3m4-3v3m4-3v3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-bold tracking-tight text-[#231712]">فلاي مود | Fly Mood</h1>
+            <svg class="w-4 h-4 text-[#B08D57]" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <p class="text-[11px] text-[#7A685D]">منصة الضيوف التفاعلية المعتمدة</p>
+        </div>
+      </div>
+      <button onclick="openAdminModal()" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[#E8E0D5] bg-white text-[#4A3226] hover:bg-[#F5EFE6] transition">
+        إدارة السحب
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg w-full mx-auto px-4 pt-4 pb-10 space-y-5 flex-1">
+
+    <!-- بانر السحب الأسبوعي الرسمي -->
+    <section class="rounded-2xl bg-gradient-to-l from-[#231712] to-[#3B261D] text-white p-4 shadow-md border border-[#B08D57]/30 relative overflow-hidden">
+      <div class="flex items-start justify-between gap-3 relative z-10">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#B08D57]/20 text-[#E6C792] border border-[#B08D57]/40">
+            سحب نهاية الأسبوع
+          </span>
+          <h2 class="text-base font-bold text-white pt-0.5">شاركنا ذائقتك واربح كوب قهوة مجاني</h2>
+          <p class="text-xs text-[#D6C7B8] leading-relaxed">
+            اكتب مشاركتك في أي قسم بالأسفل وسجّل رقم جوالك للدخول في السحب الأسبوعي التلقائي.
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-2.5 text-center min-w-[78px] border border-white/10">
+          <div class="text-[10px] text-[#E6C792] mb-0.5">متبقي للسحب</div>
+          <div id="countdownTimer" class="text-sm font-bold text-white en-num">03d 14h</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- أزرار الخيارات الأربعة -->
+    <nav class="grid grid-cols-2 gap-2.5" id="tabsContainer">
+      <button onclick="switchTab('phrases')" id="tab-phrases" class="tab-active flex items-center justify-between px-3.5 py-3 rounded-xl border text-right transition shadow-xs">
+        <span class="text-xs font-semibold">عبارات تحبها</span>
+        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-black/10 en-num">1</span>
+      </button>
+      <button onclick="switchTab('poetry')" id="tab-poetry" class="tab-inactive flex items-center justify-between px-3.5 py-3 rounded-xl border text-right transition shadow-xs">
+        <span class="text-xs font-semibold">أبيات شعر تناسب وضعك</span>
+        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[#F5EFE6] text-[#4A3226] en-num">2</span>
+      </button>
+      <button onclick="switchTab('suggestions')" id="tab-suggestions" class="tab-inactive flex items-center justify-between px-3.5 py-3 rounded-xl border text-right transition shadow-xs">
+        <span class="text-xs font-semibold">اقتراحات</span>
+        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[#F5EFE6] text-[#4A3226] en-num">3</span>
+      </button>
+      <button onclick="switchTab('wisdom')" id="tab-wisdom" class="tab-inactive flex items-center justify-between px-3.5 py-3 rounded-xl border text-right transition shadow-xs">
+        <span class="text-xs font-semibold">حكم</span>
+        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-[#F5EFE6] text-[#4A3226] en-num">4</span>
+      </button>
+    </nav>
+
+    <!-- نموذج كتابة الزائر -->
+    <section class="bg-white rounded-2xl p-4 border border-[#E8E0D5] shadow-xs space-y-3.5">
+      <div class="flex items-center justify-between border-b border-[#F2ECE4] pb-2.5">
+        <h3 id="formTitle" class="text-sm font-bold text-[#231712]">أضف عبارة تحبها</h3>
+        <span class="text-[11px] text-[#8C7A6E]">تُعرض مباشرة على حائط المقهى</span>
+      </div>
+
+      <!-- اختيار المزاج (يظهر فقط في قسم الشعر) -->
+      <div id="moodSelector" class="hidden space-y-1.5">
+        <label class="block text-xs font-medium text-[#4A3226]">حالتك المزاجية الآن:</label>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="selectMood('رايق')" class="mood-btn px-3 py-1 rounded-full text-xs border border-[#231712] bg-[#231712] text-white">رايق</button>
+          <button type="button" onclick="selectMood('مشتاق')" class="mood-btn px-3 py-1 rounded-full text-xs border border-[#E8E0D5] bg-[#FAF8F5] text-[#4A3226]">مشتاق</button>
+          <button type="button" onclick="selectMood('متفائل')" class="mood-btn px-3 py-1 rounded-full text-xs border border-[#E8E0D5] bg-[#FAF8F5] text-[#4A3226]">متفائل</button>
+          <button type="button" onclick="selectMood('سهران')" class="mood-btn px-3 py-1 rounded-full text-xs border border-[#E8E0D5] bg-[#FAF8F5] text-[#4A3226]">سهران</button>
+        </div>
+      </div>
+
+      <div>
+        <textarea id="entryContent" rows="3" placeholder="اكتب عبارتك المفضلة هنا..." class="w-full rounded-xl border border-[#E8E0D5] bg-[#FAF8F5] p-3 text-sm text-[#231712] placeholder-[#9E8E82] focus:outline-none focus:border-[#B08D57] focus:bg-white transition"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-medium text-[#6B5A4E] mb-1">الاسم (اختياري)</label>
+          <input id="entryAuthor" type="text" placeholder="مثال: أبو خالد" class="w-full rounded-xl border border-[#E8E0D5] bg-[#FAF8F5] px-3 py-2 text-xs text-[#231712] focus:outline-none focus:border-[#B08D57] focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-[#6B5A4E] mb-1">رقم الجوال للسحب (سري)</label>
+          <input id="entryPhone" type="tel" inputmode="numeric" placeholder="05xxxxxxxx" oninput="this.value = toEnglishDigits(this.value)" class="w-full rounded-xl border border-[#E8E0D5] bg-[#FAF8F5] px-3 py-2 text-xs text-[#231712] en-num text-left focus:outline-none focus:border-[#B08D57] focus:bg-white" />
+        </div>
+      </div>
+
+      <button onclick="submitEntry()" class="w-full py-3 rounded-xl bg-[#231712] hover:bg-[#3A271F] text-white text-xs font-bold tracking-wide transition shadow-sm">
+        نشر المشاركة والدخول في السحب
+      </button>
+
+      <div id="toastMsg" class="hidden text-center text-xs font-medium py-2 px-3 rounded-lg bg-[#F5EFE6] text-[#231712] border border-[#B08D57]/40"></div>
+    </section>
+
+    <!-- حائط مشاركات الزوار -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h4 id="wallTitle" class="text-xs font-bold text-[#4A3226]">مشاركات زوار المقهى</h4>
+        <span id="entriesCount" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white border border-[#E8E0D5] text-[#4A3226] en-num">0</span>
+      </div>
+      <div id="entriesList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- تذييل رسمي -->
+  <footer class="border-t border-[#E8E0D5] bg-white py-4 px-4 text-center">
+    <p class="text-xs font-semibold text-[#231712]">فلاي مود | Fly Mood Cafe</p>
+    <p class="text-[11px] text-[#8C7A6E] mt-0.5">جميع الحقوق محفوظة © <span class="en-num">2026</span></p>
+  </footer>
+
+  <!-- نافذة إدارة السحب الأسبوعي -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-[#E8E0D5] max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#E8E0D5] pb-3">
+        <h3 class="text-sm font-bold text-[#231712]">لوحة إدارة السحب الأسبوعي</h3>
+        <button onclick="closeAdminModal()" class="text-xs px-2.5 py-1 rounded-lg bg-[#FAF8F5] text-[#4A3226]">إغلاق</button>
+      </div>
+
+      <!-- شاشة الرمز السري -->
+      <div id="adminLoginView" class="space-y-3">
+      <p class="text-xs text-[#6B5A4E]">أدخل الرمز السري للإدارة:</p>
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="****" oninput="this.value = toEnglishDigits(this.value)" class="w-full rounded-xl border border-[#E8E0D5] p-3 text-center text-base tracking-widest en-num focus:outline-none focus:border-[#231712]" />
+        <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-[#231712] text-white text-xs font-bold">دخول</button>
+      </div>
+
+      <!-- لوحة التحكم بعد الدخول -->
+      <div id="adminDashboardView" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E8E0D5] text-center">
+            <div class="text-[11px] text-[#7A685D]">إجمالي المشاركات</div>
+            <div id="totalEntriesStat" class="text-lg font-bold text-[#231712] en-num mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#F5EFE6] border border-[#B08D57]/30 text-center">
+            <div class="text-[11px] text-[#7A685D]">المؤهلون للسحب</div>
+            <div id="eligibleEntriesStat" class="text-lg font-bold text-[#231712] en-num mt-0.5">0</div>
+          </div>
+        </div>
+
+        <button onclick="runWeeklyDraw()" class="w-full py-3 rounded-xl bg-[#B08D57] hover:bg-[#9C7A46] text-white text-xs font-bold shadow-sm transition">
+          إجراء السحب العشوائي الآن (كوب قهوة مجاني)
+        </button>
+
+        <div id="winnerBox" class="hidden p-4 rounded-xl bg-[#231712] text-white text-center space-y-1.5 border border-[#B08D57]">
+          <div class="text-[11px] text-[#E6C792]">الفائز بكوب قهوة مجاني</div>
+          <div id="winnerName" class="text-base font-bold"></div>
+          <div id="winnerPhone" class="text-sm font-mono text-[#E6C792] en-num"></div>
+          <div id="winnerQuote" class="text-xs text-[#D6C7B8] pt-1 border-t border-white/10"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#231712]">سجل المشاركين وأرقام الجوال:</span>
+            <button onclick="clearAllEntries()" class="text-[11px] text-red-600 hover:underline">تصفير السجل</button>
+          </div>
+          <div id="adminEntriesList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // دالة تحويل أي أرقام عربية هندية إلى أرقام إنجليزية (0-9)
+    function toEnglishDigits(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+    }
+
+    const STORAGE_KEY = 'flymood_cafe_entries_v1';
+    let currentTab = 'phrases';
+    let selectedMood = 'رايق';
+
+    const tabConfig = {
+      phrases: {
+        title: 'أضف عبارة تحبها',
+        placeholder: 'اكتب عبارتك المفضلة التي تلامسك مع القهوة...',
+        wall: 'عبارات زوار المقهى'
+      },
+      poetry: {
+        title: 'شاركنا أبيات شعر تناسب وضعك',
+        placeholder: 'اكتب بيتين من الشعر الفصيح أو النبطي...',
+        wall: 'أبيات الشعر المختارة'
+      },
+      suggestions: {
+        title: 'أرسل اقتراحك لتطوير المقهى',
+        placeholder: 'اقترح مشروباً جديداً، أو ملاحظة تهمنا لخدمتك بشكل أفضل...',
+        wall: 'اقتراحات الضيوف'
+      },
+      wisdom: {
+        title: 'شاركنا حكمة أو مقولة ملهمة',
+        placeholder: 'اكتب حكمة تؤمن بها أو نصيحة تشاركها من بعدك...',
+        wall: 'حكم وأقوال الزوار'
+      }
+    };
+
+    const defaultEntries = [
+      {
+        id: '101',
+        category: 'phrases',
+        content: 'القهوة هي صديقة اللحظات الهادئة، وبداية كل فكرة جميلة.',
+        author: 'أبو خير',
+        phone: '',
+        mood: '',
+        likes: 14,
+        date: '2026-12-16'
+      },
+      {
+        id: '102',
+        category: 'poetry',
+        content: 'فنجال كيفٍ يبري الراس لا ضاق .. في مجلسٍ ما فيه غير النشاما',
+        author: 'سعد',
+        phone: '',
+        mood: 'رايق',
+        likes: 19,
+        date: '2026-12-16'
+      },
+      {
+        id: '103',
+        category: 'wisdom',
+        content: 'من أتقن الصبر، أدرك أن كل تأخير يحمل في طياته خيراً لم يكن في الحسبان.',
+        author: 'عبدالله',
+        phone: '',
+        mood: '',
+        likes: 11,
+        date: '2026-12-16'
+      }
+    ];
+
+ const API_URL = "https://script.google.com/macros/s/AKfycbwl6-GS1b1CSiG4ggDaz8C8y51vSFZBccYLQSazRH9RIwHsgFf4uUU01uzGcNxPfWHD/exec";
+let liveEntries = null;
+
+function getEntries() {
+  if (liveEntries !== null) return liveEntries;
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return saved ? JSON.parse(saved) : defaultEntries;
+}
+
+function saveEntries(entries) {
+  liveEntries = entries;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  if (entries && entries.length > 0) {
+    fetch(API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "add",
+        entry: entries[0]
+      })
+    }).catch(err => console.error("خطأ في الحفظ:", err));
+  }
+}
+
+async function syncFromGoogleSheets() {
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      liveEntries = data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (typeof renderEntries === "function") renderEntries();
+      if (typeof updateCounts === "function") updateCounts();
+    }
+  } catch (err) {
+    console.error("خطأ في جلب المشاركات:", err);
+  }
+}
+
+syncFromGoogleSheets();
+    function switchTab(tab) {
+      currentTab = tab;
+      ['phrases', 'poetry', 'suggestions', 'wisdom'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const badge = btn.querySelector('span:last-child');
+        if (t === tab) {
+          btn.className = 'tab-active flex items-center justify-between px-3.5 py-3 rounded-xl border text-right transition shadow-xs';
+          badge.className = 'text-xs font-bold px-2 py-0.5 rounded-md bg-white/15 text-white en-num';
+        } else {
+          btn.className = 'tab-inactive flex items-center justify-between px-3.5 py-3 rounded-xl border text-right transition shadow-xs';
+          badge.className = 'text-xs font-bold px-2 py-0.5 rounded-md bg-[#F5EFE6] text-[#4A3226] en-num';
+        }
+      });
+
+      document.getElementById('formTitle').textContent = tabConfig[tab].title;
+      document.getElementById('entryContent').placeholder = tabConfig[tab].placeholder;
+      document.getElementById('wallTitle').textContent = tabConfig[tab].wall;
+
+      const moodEl = document.getElementById('moodSelector');
+      if (tab === 'poetry') {
+        moodEl.classList.remove('hidden');
+      } else {
+        moodEl.classList.add('hidden');
+      }
+
+      renderEntries();
+    }
+
+    function selectMood(mood) {
+      selectedMood = mood;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        if (btn.textContent.trim() === mood) {
+          btn.className = 'mood-btn px-3 py-1 rounded-full text-xs border border-[#231712] bg-[#231712] text-white';
+        } else {
+          btn.className = 'mood-btn px-3 py-1 rounded-full text-xs border border-[#E8E0D5] bg-[#FAF8F5] text-[#4A3226]';
+        }
+      });
+    }
+
+    function submitEntry() {
+      const content = toEnglishDigits(document.getElementById('entryContent').value.trim());
+      const author = toEnglishDigits(document.getElementById('entryAuthor').value.trim()) || 'زائر فلاي مود';
+      const phone = toEnglishDigits(document.getElementById('entryPhone').value.trim());
+
+      if (!content) {
+        showToast('يرجى كتابة مشاركتك أولاً قبل النشر.');
+        return;
+      }
+
+      const entries = getEntries();
+      const newEntry = {
+        id: toEnglishDigits(Date.now()),
+        category: currentTab,
+        content: content,
+        author: author,
+        phone: phone,
+        mood: currentTab === 'poetry' ? selectedMood : '',
+        likes: 1,
+        date: toEnglishDigits(new Date().toISOString().split('T')[0])
+      };
+
+      entries.unshift(newEntry);
+      saveEntries(entries);
+
+      document.getElementById('entryContent').value = '';
+      document.getElementById('entryPhone').value = '';
+
+      if (phone.length >= 9) {
+        showToast('تم نشر مشاركتك وتسجيل رقمك في السحب الأسبوعي على كوب قهوة مجاني.');
+      } else {
+        showToast('تم نشر مشاركتك بنجاح على حائط المقهى.');
+      }
+
+      renderEntries();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    function toggleLike(id) {
+      const entries = getEntries();
+      const idx = entries.findIndex(e => e.id === id);
+      if (idx !== -1) {
+        entries[idx].likes = (entries[idx].likes || 0) + 1;
+        saveEntries(entries);
+        renderEntries();
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      showToast('تم نسخ النص إلى الحافظة.');
+    }
+
+    function renderEntries() {
+      const entries = getEntries().filter(e => e.category === currentTab);
+      const listEl = document.getElementById('entriesList');
+      document.getElementById('entriesCount').textContent = toEnglishDigits(entries.length);
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 bg-white rounded-2xl border border-[#E8E0D5] text-xs text-[#8C7A6E]">كن أول من يكتب في هذا القسم اليوم!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(item => `
+        <article class="bg-white rounded-2xl p-4 border border-[#E8E0D5] shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-[#231712]">${escapeHtml(item.author)}</span>
+              ${item.mood ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#4A3226] font-medium">${escapeHtml(item.mood)}</span>` : ''}
+            </div>
+            <span class="text-[10px] text-[#9E8E82] en-num">${toEnglishDigits(item.date || '')}</span>
+          </div>
+          <p class="${item.category === 'poetry' ? 'font-poetry text-base leading-loose' : 'text-sm leading-relaxed'} text-[#231712] whitespace-pre-line">${escapeHtml(item.content)}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-[#F7F3ED]">
+            <button onclick="toggleLike('${item.id}')" class="inline-flex items-center gap-1.5 text-xs text-[#6B5A4E] hover:text-[#B08D57] transition">
+              <span>إعجاب</span>
+              <span class="font-bold en-num">${toEnglishDigits(item.likes || 0)}</span>
+            </button>
+            <button onclick="copyText(\`${escapeHtml(item.content).replace(/`/g, '')}\`)" class="text-[11px] text-[#8C7A6E] hover:text-[#231712]">
+              نسخ النص
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // العداد التنازلي لنهاية الأسبوع (يوم الخميس الساعة 10 مساءً)
+    function updateCountdown() {
+      const now = new Date();
+      const target = new Date();
+      const day = now.getDay();
+      const daysUntilThursday = (4 - day + 7) % 7 || 7;
+      target.setDate(now.getDate() + daysUntilThursday);
+      target.setHours(22, 0, 0, 0);
+
+      const diff = target - now;
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / 1000 / 60) % 60);
+
+      const pad = n => toEnglishDigits(String(n).padStart(2, '0'));
+      document.getElementById('countdownTimer').textContent = `${pad(d)}d ${pad(h)}h ${pad(m)}m`;
+    }
+
+    // إدارة السحب
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const pin = toEnglishDigits(document.getElementById('adminPinInput').value);
+      if (pin === '2966070') {
+        document.getElementById('adminLoginView').classList.add('hidden');
+        document.getElementById('adminDashboardView').classList.remove('hidden');
+        refreshAdminStats();
+      } else {
+        alert('الرمز السري غير صحيح');
+      }
+    }
+
+    function refreshAdminStats() {
+      const entries = getEntries();
+      const eligible = entries.filter(e => e.phone && e.phone.length >= 9);
+      document.getElementById('totalEntriesStat').textContent = toEnglishDigits(entries.length);
+      document.getElementById('eligibleEntriesStat').textContent = toEnglishDigits(eligible.length);
+
+      const list = document.getElementById('adminEntriesList');
+      list.innerHTML = entries.map(e => `
+        <div class="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8E0D5] text-xs space-y-1">
+          <div class="flex justify-between font-bold text-[#231712]">
+            <span>${escapeHtml(e.author)}</span>
+            <span class="en-num text-[#B08D57]">${e.phone ? toEnglishDigits(e.phone) : 'بدون رقم'}</span>
+          </div>
+          <p class="text-[#6B5A4E] line-clamp-2">${escapeHtml(e.content)}</p>
+        </div>
+      `).join('');
+    }
+
+    function runWeeklyDraw() {
+      const eligible = getEntries().filter(e => e.phone && e.phone.length >= 9);
+      if (eligible.length === 0) {
+        alert('لا يوجد مشاركون مسجلون بأرقام جوال حالياً لإجراء السحب.');
+        return;
+      }
+
+      const winner = eligible[Math.floor(Math.random() * eligible.length)];
+      document.getElementById('winnerBox').classList.remove('hidden');
+      document.getElementById('winnerName').textContent = winner.author;
+      document.getElementById('winnerPhone').textContent = toEnglishDigits(winner.phone);
+      document.getElementById('winnerQuote').textContent = `"${winner.content}"`;
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      }
+    }
+
+    function clearAllEntries() {
+      if (confirm('هل أنت متأكد من مسح جميع المشاركات السابقة لبدء أسبوع جديد؟')) {
+        saveEntries([]);
+        refreshAdminStats();
+        renderEntries();
+      }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 60000);
+    renderEntries();
+  </script>
+</body>
+</html>
