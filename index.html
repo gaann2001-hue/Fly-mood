@@ -306,6 +306,7 @@ function saveEntries(entries) {
   if (entries && entries.length > 0) {
     fetch(API_URL, {
       method: "POST",
+      mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         action: "add",
